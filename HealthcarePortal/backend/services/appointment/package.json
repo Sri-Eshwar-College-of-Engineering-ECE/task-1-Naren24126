@@ -1,0 +1,17 @@
+{
+  "name": "@healthcare/appointment-service",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.3",
+    "cookie-parser": "^1.4.6",
+    "csrf-csrf": "^3.2.2",
+    "express": "^4.18.2",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.1.0",
+    "pg": "^8.11.3"
+  }
+}

@@ -1,0 +1,74 @@
+version: '3.9'
+
+services:
+  gateway:
+    build: ./backend/gateway
+    ports: ["3000:3000"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on: [auth, patient, appointment, ehr, notification]
+
+  auth:
+    build: ./backend/services/auth
+    environment:
+      AUTH_DB_URL: postgres://postgres:postgres@auth-db:5432/authdb
+      JWT_SECRET: ${JWT_SECRET}
+      REFRESH_SECRET: ${REFRESH_SECRET}
+    depends_on: [auth-db]
+
+  patient:
+    build: ./backend/services/patient
+    environment:
+      PATIENT_DB_URL: postgres://postgres:postgres@patient-db:5432/patientdb
+    depends_on: [patient-db]
+
+  appointment:
+    build: ./backend/services/appointment
+    environment:
+      APPT_DB_URL: postgres://postgres:postgres@appt-db:5432/apptdb
+      RABBITMQ_URL: amqp://rabbitmq
+    depends_on: [appt-db, rabbitmq]
+
+  ehr:
+    build: ./backend/services/records
+    environment:
+      EHR_DB_URL: mongodb://mongo:27017/ehrdb
+    depends_on: [mongo]
+
+  notification:
+    build: ./backend/services/notification
+    environment:
+      RABBITMQ_URL: amqp://rabbitmq
+      AWS_REGION: ${AWS_REGION}
+      FROM_EMAIL: ${FROM_EMAIL}
+    depends_on: [rabbitmq]
+
+  # Databases
+  auth-db:
+    image: postgres:15-alpine
+    environment: { POSTGRES_DB: authdb, POSTGRES_PASSWORD: postgres }
+    volumes: [auth-data:/var/lib/postgresql/data]
+
+  patient-db:
+    image: postgres:15-alpine
+    environment: { POSTGRES_DB: patientdb, POSTGRES_PASSWORD: postgres }
+    volumes: [patient-data:/var/lib/postgresql/data]
+
+  appt-db:
+    image: postgres:15-alpine
+    environment: { POSTGRES_DB: apptdb, POSTGRES_PASSWORD: postgres }
+    volumes: [appt-data:/var/lib/postgresql/data]
+
+  mongo:
+    image: mongo:7
+    volumes: [ehr-data:/data/db]
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports: ["15672:15672"]
+
+volumes:
+  auth-data:
+  patient-data:
+  appt-data:
+  ehr-data:

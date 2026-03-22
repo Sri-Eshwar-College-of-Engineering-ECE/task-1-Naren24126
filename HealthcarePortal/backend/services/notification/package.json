@@ -1,0 +1,11 @@
+{
+  "name": "@healthcare/notification-service",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "dependencies": {
+    "@aws-sdk/client-ses": "^3.490.0",
+    "@aws-sdk/client-sns": "^3.490.0",
+    "amqplib": "^0.10.3"
+  }
+}
